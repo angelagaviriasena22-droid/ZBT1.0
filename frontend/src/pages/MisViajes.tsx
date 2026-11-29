@@ -15,7 +15,6 @@ import {
   Lock,
   Luggage,
   Hotel,
-  BedDouble,
   FileText,
   CheckCircle
 } from "lucide-react";

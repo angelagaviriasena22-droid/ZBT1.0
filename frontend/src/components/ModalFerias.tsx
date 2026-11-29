@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { X, MapPin, CalendarDays } from "lucide-react";
 
 import { busquedaService, type ResultadoBusqueda } from "../services/busquedaService";
 import { feriaService } from "../services/feriaService";
@@ -8,7 +9,6 @@ import { urlImagen } from "../utils/imagen";
 import "./ModalFerias.css";
 
 export type ModoModal = "feria" | "oferta" | "busqueda";
-import { X, MapPin, CalendarDays } from "lucide-react";
 
 interface Props {
   modo: ModoModal;
@@ -24,7 +24,7 @@ const TITULOS: Record<ModoModal, string> = {
 
 function fecha(valor: string | null) {
   if (!valor) return null;
-    const [anio, mes, dia] = valor.slice(0, 10).split("-").map(Number);
+  const [anio, mes, dia] = valor.slice(0, 10).split("-").map(Number);
   return new Date(anio, mes - 1, dia).toLocaleDateString("es-CO", {
     day: "2-digit",
     month: "short",
@@ -73,7 +73,7 @@ function ModalFerias({ modo, termino, onCerrar }: Props) {
             {modo === "busqueda" && termino ? `: "${termino}"` : ""}
           </h2>
           <button className="modal-cerrar" onClick={onCerrar} aria-label="Cerrar">
-           <X size={20} />
+            <X size={20} />
           </button>
         </div>
 
@@ -92,7 +92,7 @@ function ModalFerias({ modo, termino, onCerrar }: Props) {
             <div className="modal-lista">
               {ferias.map((f) => (
                 <article key={f.id_feria} className={`modal-tarjeta modal-tarjeta-${f.tipo}`}>
-                  {f.foto_referencia && <img src={urlImagen(f.foto_referencia)} alt={f.nombre} />}
+                  {f.foto_referencia && <img src={urlImagen(f.foto_referencia, "ferias")} alt={f.nombre} />}
                   <div className="modal-tarjeta-cuerpo">
                     <div className="modal-tarjeta-titulo">
                       <h3>{f.nombre}</h3>
@@ -129,7 +129,7 @@ function ModalFerias({ modo, termino, onCerrar }: Props) {
                     className="modal-tarjeta modal-tarjeta-click"
                     onClick={() => ir(`/destinos/${d.id_depto}`)}
                   >
-                    {d.foto_referencia && <img src={urlImagen(d.foto_referencia)} alt={d.nombre} />}
+                    {d.foto_referencia && <img src={urlImagen(d.foto_referencia, "deptos")} alt={d.nombre} />}
                     <div className="modal-tarjeta-cuerpo">
                       <h3>{d.nombre}</h3>
                       {d.descripcion && <p>{d.descripcion}</p>}
@@ -150,7 +150,7 @@ function ModalFerias({ modo, termino, onCerrar }: Props) {
                     className="modal-tarjeta modal-tarjeta-click"
                     onClick={() => ir(`/destino/${d.id_destino}`)}
                   >
-                    {d.foto_referencia && <img src={urlImagen(d.foto_referencia)} alt={d.nombre} />}
+                    {d.foto_referencia && <img src={urlImagen(d.foto_referencia, "destinos")} alt={d.nombre} />}
                     <div className="modal-tarjeta-cuerpo">
                       <h3>{d.nombre}</h3>
                       {d.generalidades && <p>{d.generalidades}</p>}

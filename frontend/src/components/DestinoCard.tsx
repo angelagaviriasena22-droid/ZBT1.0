@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import type { Destino } from "../types/destino";
-import { urlImagen } from "../utils/imagen";
 import "./DestinoCard.css";
 
 function DestinoCard({ destino }: { destino: Destino }) {

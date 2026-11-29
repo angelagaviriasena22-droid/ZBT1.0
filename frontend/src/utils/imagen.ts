@@ -1,7 +1,6 @@
-
 export function urlImagen(
   ruta: string | null | undefined,
-  carpeta: "actividades" | "gastronomia"
+  carpeta: string = "destinos"
 ): string {
   if (!ruta) return "";
 
@@ -15,12 +14,11 @@ export function urlImagen(
   // Quita las barras iniciales.
   const limpia = nombre.replace(/^\/+/, "");
 
-  // Evita repetir el nombre de la carpeta.
-  const rutaFinal =
-    limpia.startsWith("actividades/") ||
-    limpia.startsWith("gastronomia/")
-      ? limpia
-      : `${carpeta}/${limpia}`;
+  // Si la ruta ya incluye una barra (ej. carpeta/archivo), se respeta.
+  if (limpia.includes("/")) {
+    return `/${encodeURI(limpia)}`;
+  }
 
-  return `/${encodeURI(rutaFinal)}`;
+  // Si no, usa la carpeta indicada por defecto.
+  return `/${encodeURI(`${carpeta}/${limpia}`)}`;
 }
