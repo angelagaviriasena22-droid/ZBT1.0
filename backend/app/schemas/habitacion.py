@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Optional
 from decimal import Decimal
 
+
 class HabitacionOut(BaseModel):
     id_habitacion: int
     id_hotel: int

@@ -11,7 +11,8 @@ class ViajePersonalizado(Base):
     id_usuario = Column(String, ForeignKey("usuario.id_usuario"))
     id_destino = Column(Integer, ForeignKey("destinos.id_destino"))
     id_hotel = Column(Integer, ForeignKey("hotel.id_hotel"), nullable=False)
-    id_habitacion = Column(Integer, ForeignKey("habitacion.id_habitacion"), nullable=True)  # dato histórico
+    id_habitacion = Column(Integer, ForeignKey("habitacion.id_habitacion"),
+                           nullable=True)  # dato histórico
     fecha_inicial = Column(Date, nullable=False)
     fecha_final = Column(Date, nullable=False)
     num_personas = Column(Integer, nullable=False, default=1)

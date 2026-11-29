@@ -76,7 +76,8 @@ def crear_viaje(db: Session, usuario: Usuario, datos: ViajeCrear) -> ViajeOut:
     for pedida in datos.habitaciones:
         hab = habitaciones.get(pedida.id_habitacion)
         if not hab or not hab.activa or hab.id_hotel != hotel.id_hotel:
-            raise HTTPException(400, f"La habitación {pedida.id_habitacion} no pertenece a este hotel")
+            raise HTTPException(
+                400, f"La habitación {pedida.id_habitacion} no pertenece a este hotel")
         if pedida.personas > hab.capacidad:
             raise HTTPException(
                 400, f"'{hab.nombre}' admite máximo {hab.capacidad} personas, pediste {pedida.personas}"
@@ -91,7 +92,8 @@ def crear_viaje(db: Session, usuario: Usuario, datos: ViajeCrear) -> ViajeOut:
         )
 
     noches = (datos.fecha_final - datos.fecha_inicial).days
-    total = sum((habitaciones[h.id_habitacion].precio * noches for h in datos.habitaciones), Decimal(0))
+    total = sum((habitaciones[h.id_habitacion].precio *
+                noches for h in datos.habitaciones), Decimal(0))
 
     viaje = ViajePersonalizado(
         id_usuario=usuario.id_usuario,
@@ -103,7 +105,7 @@ def crear_viaje(db: Session, usuario: Usuario, datos: ViajeCrear) -> ViajeOut:
         precio=total,
         estado="reservado",
     )
-    
+
     for pedida in datos.habitaciones:
         hab = habitaciones[pedida.id_habitacion]
         viaje.habitaciones.append(ViajeHabitacion(

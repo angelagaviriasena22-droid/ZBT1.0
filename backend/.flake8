@@ -1,0 +1,4 @@
+[flake8]
+exclude = .venv,venv,__pycache__,migrations,tests,frontend
+max-line-length = 100
+ignore = E,W,F

@@ -9,4 +9,3 @@ class Depto(Base):
     nombre = Column(String, nullable=False)
     foto_referencia = Column(String(255), nullable=True)
     descripcion = Column(Text, nullable=True)
-    

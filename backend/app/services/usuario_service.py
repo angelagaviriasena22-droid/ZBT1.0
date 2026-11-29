@@ -174,7 +174,6 @@ def verificar_codigo(
     return usuario
 
 
-
 def ingresar_con_google(db: Session, credencial: str) -> Usuario:
     """Valida el token de Google. Si el correo ya existe lo vincula; si no, crea la cuenta."""
     if not settings.GOOGLE_CLIENT_ID:
@@ -213,7 +212,8 @@ def ingresar_con_google(db: Session, credencial: str) -> Usuario:
         apellidos=datos.get("family_name"),
         correo=correo,
         rol="usuario",
-        contrasena=hash_password(secrets.token_urlsafe(32)),  # contraseña aleatoria: entra con Google
+        # contraseña aleatoria: entra con Google
+        contrasena=hash_password(secrets.token_urlsafe(32)),
         google_id=google_id,
         activo=True,
     )
@@ -221,6 +221,7 @@ def ingresar_con_google(db: Session, credencial: str) -> Usuario:
     db.commit()
     db.refresh(nuevo)
     return nuevo
+
 
 def normalizar_texto(texto: str) -> str:
     texto = unicodedata.normalize("NFD", texto)

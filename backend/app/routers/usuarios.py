@@ -92,7 +92,8 @@ def forgot_password(datos: ForgotPasswordRequest, db: Session = Depends(get_db))
     # 1. Verificar si el usuario existe
     usuario = db.query(Usuario).filter(Usuario.correo == datos.correo).first()
     if not usuario:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El correo no está registrado.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="El correo no está registrado.")
 
     # 2. Generar código de 6 dígitos y expiración de 10 minutos
     codigo = str(random.randint(100000, 999999))
@@ -103,12 +104,12 @@ def forgot_password(datos: ForgotPasswordRequest, db: Session = Depends(get_db))
     # 3. Enviar correo real vía SMTP (Gmail) con diseño HTML
     remitente = "angelagaviria.sena22@gmail.com"
     password = "bqkaigteiazdlult"
-    
+
     mensaje = MIMEMultipart("alternative")
     mensaje["From"] = remitente
     mensaje["To"] = datos.correo
     mensaje["Subject"] = "Código de recuperación - Zafiro Bloom Tours"
-    
+
     html_content = f"""
     <!DOCTYPE html>
     <html lang="es">
@@ -161,9 +162,9 @@ def forgot_password(datos: ForgotPasswordRequest, db: Session = Depends(get_db))
     </body>
     </html>
     """
-    
+
     mensaje.attach(MIMEText(html_content, "html"))
-    
+
     try:
         servidor = smtplib.SMTP("smtp.gmail.com", 587)
         servidor.starttls()

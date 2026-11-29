@@ -18,6 +18,8 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 # Función get_db requerida por tus routers/main.py
+
+
 def get_db():
     db = SessionLocal()
     try:

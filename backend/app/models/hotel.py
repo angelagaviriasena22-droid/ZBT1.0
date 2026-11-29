@@ -33,7 +33,7 @@ class HotelVista(Base):
     foto_referencia = Column(String)
     direccion = Column(String)
     descripcion = Column(Text)
-    #categoria = Column(String)
+    # categoria = Column(String)
     total_habitaciones = Column(Integer)
     habitaciones_ocupadas = Column(Integer)
     precio_promedio = Column(Numeric)
