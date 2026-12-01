@@ -1,83 +1,51 @@
 import os
-import resend
-from dotenv import load_dotenv
+import requests
 
-load_dotenv()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+REMITENTE_CORREO = "angelagaviria.sena22@gmail.com"
+REMITENTE_NOMBRE = "Zafiro Bloom Tours"
 
-# Configura la API key de Resend
-resend.api_key = os.getenv("RESEND_API_KEY")
+def _enviar_con_brevo(destinatario: str, asunto: str, html_contenido: str):
+    url = "https://api.brevo.com/v3/smtp/email"
+    headers = {
+        "accept": "application/json",
+        "api-key": BREVO_API_KEY,
+        "content-type": "application/json"
+    }
+    payload = {
+        "sender": {
+            "name": REMITENTE_NOMBRE,
+            "email": REMITENTE_CORREO
+        },
+        "to": [
+            {"email": destinatario}
+        ],
+        "subject": asunto,
+        "htmlContent": html_contenido
+    }
+    
+    response = requests.post(url, json=payload, headers=headers)
+    if response.status_code not in (200, 201, 202):
+        raise Exception(f"Error Brevo ({response.status_code}): {response.text}")
+    return response.json()
 
-def enviar_correo_aprobacion(destinatario: str, nombre: str, nombre_hotel: str):
-    if not resend.api_key:
-        print("ADVERTENCIA: RESEND_API_KEY no configurada en .env; omitiendo envío de correo.")
-        return
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-        <div style="background-color: #0b4f8a; color: white; padding: 20px; text-align: center;">
-            <h2 style="margin: 0;">Zafiro Bloom Tours</h2>
-        </div>
-        <div style="padding: 24px; color: #1e293b; line-height: 1.6;">
-            <p>¡Hola <strong>{nombre.strip()}</strong>!</p>
-            <p>Nos alegra informarte que tu solicitud para administrar <strong>{nombre_hotel.strip()}</strong> ha sido <span style="color: #15803d; font-weight: bold;">APROBADA</span>.</p>
-            <p>Ya puedes iniciar sesión en nuestra plataforma usando tu correo registrado (<strong>{destinatario}</strong>) y tu contraseña para configurar las habitaciones, tarifas y políticas de tu establecimiento.</p>
-            <div style="text-align: center; margin: 28px 0;">
-                <a href="http://localhost:5173/login" style="background-color: #eab308; color: #0f172a; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
-                    Iniciar sesión en mi panel
-                </a>
-            </div>
-            <p style="font-size: 0.85rem; color: #64748b;">Equipo Zafiro Bloom Tours</p>
-        </div>
+def enviar_codigo_verificacion(destinatario: str, codigo: str):
+    asunto = "Código de verificación - Zafiro Bloom Tours"
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px;">
+        <h2 style="color: #1e3a8a;">Tu código de verificación</h2>
+        <p>Usa el siguiente código para continuar:</p>
+        <h1 style="letter-spacing: 5px; color: #d97706;">{codigo}</h1>
     </div>
     """
+    return _enviar_con_brevo(destinatario, asunto, html)
 
-    try:
-        params = {
-            "from": "Zafiro Bloom Tours <onboarding@resend.dev>",
-            "to": [destinatario],
-            "subject": f"¡Solicitud aprobada! Ya puedes administrar {nombre_hotel} en Zafiro Bloom Tours",
-            "html": html_content
-        }
-
-        response = resend.Emails.send(params)
-        print(f"CORRECTO: Correo de aprobación enviado a {destinatario}", response)
-    except Exception as e:
-        print(f"ERROR: No se pudo enviar el correo a {destinatario}: {e}")
-
-
-def enviar_codigo_verificacion(destinatario: str, nombre: str, codigo: str):
-    if not resend.api_key:
-        raise RuntimeError("Falta RESEND_API_KEY en el archivo .env")
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px;
-                margin: auto; padding: 30px; border-radius: 12px;
-                border: 1px solid #e2e8f0; color: #1e293b;">
-        <h2 style="text-align:center; color:#0b4f8a;">
-            Zafiro Bloom Tours
-        </h2>
-        <p>Hola <strong>{nombre}</strong>,</p>
-        <p>Usa el siguiente código para verificar tu inicio de sesión:</p>
-        <div style="text-align:center; margin:30px 0;">
-            <span style="font-size:32px; letter-spacing:10px;
-                         font-weight:bold; color:#0b4f8a;">
-                {codigo}
-            </span>
-        </div>
-        <p>Este código vence en 5 minutos.</p>
-        <p>Si no estás intentando iniciar sesión, puedes ignorar este mensaje.</p>
-        <p style="color:#64748b;">Equipo Zafiro Bloom Tours</p>
+def enviar_correo_aprobacion(destinatario: str, nombre: str = "Usuario"):
+    asunto = "Solicitud aprobada - Zafiro Bloom Tours"
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px;">
+        <h2>¡Hola, {nombre}!</h2>
+        <p>Tu solicitud en Zafiro Bloom Tours ha sido aprobada.</p>
     </div>
     """
-
-    try:
-        params = {
-            "from": "Zafiro Bloom Tours <onboarding@resend.dev>",
-            "to": [destinatario],
-            "subject": "Código de verificación - Zafiro Bloom Tours",
-            "html": html_content
-        }
-
-        resend.Emails.send(params)
-    except Exception as error:
-        raise RuntimeError("No se pudo enviar el código al correo") from error
+    return _enviar_con_brevo(destinatario, asunto, html)
