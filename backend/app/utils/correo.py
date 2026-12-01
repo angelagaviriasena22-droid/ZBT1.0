@@ -29,23 +29,32 @@ def _enviar_con_brevo(destinatario: str, asunto: str, html_contenido: str):
         raise Exception(f"Error Brevo ({response.status_code}): {response.text}")
     return response.json()
 
-def enviar_codigo_verificacion(destinatario: str, nombre: str, codigo: str):
+def enviar_codigo_verificacion(destinatario: str, nombre: str = "Usuario", codigo: str = ""):
     asunto = "Código de verificación - Zafiro Bloom Tours"
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px;">
         <h2 style="color: #1e3a8a;">¡Hola, {nombre}!</h2>
-        <p>Usa el siguiente código para continuar con tu acceso:</p>
+        <p>Usa el siguiente código para continuar:</p>
         <h1 style="letter-spacing: 5px; color: #d97706;">{codigo}</h1>
     </div>
     """
     return _enviar_con_brevo(destinatario, asunto, html)
 
-def enviar_correo_aprobacion(destinatario: str, nombre: str = "Usuario"):
-    asunto = "Solicitud aprobada - Zafiro Bloom Tours"
+def enviar_correo_aprobacion(destinatario: str, nombre: str = "Usuario", nombre_hotel: str = ""):
+    asunto = "¡Solicitud aprobada! - Zafiro Bloom Tours"
+    hotel_texto = f" para el hotel <b>{nombre_hotel}</b>" if nombre_hotel else ""
     html = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px;">
-        <h2>¡Hola, {nombre}!</h2>
-        <p>Tu solicitud en Zafiro Bloom Tours ha sido aprobada.</p>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px;">
+        <h2 style="color: #1e3a8a;">¡Hola, {nombre}!</h2>
+        <p>Tu solicitud en Zafiro Bloom Tours{hotel_texto} ha sido aprobada exitosamente.</p>
+        <p>Ya puedes iniciar sesión en la plataforma con tus credenciales de administrador.</p>
     </div>
     """
     return _enviar_con_brevo(destinatario, asunto, html)
+
+# Aliases por si tu backend busca funciones con otros nombres para recuperación de contraseña
+def enviar_codigo_recuperacion(destinatario: str, nombre: str = "Usuario", codigo: str = ""):
+    return enviar_codigo_verificacion(destinatario, nombre, codigo)
+
+def enviar_recuperacion_contrasena(destinatario: str, nombre: str = "Usuario", codigo: str = ""):
+    return enviar_codigo_verificacion(destinatario, nombre, codigo)
