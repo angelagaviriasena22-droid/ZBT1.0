@@ -29,12 +29,12 @@ def _enviar_con_brevo(destinatario: str, asunto: str, html_contenido: str):
         raise Exception(f"Error Brevo ({response.status_code}): {response.text}")
     return response.json()
 
-def enviar_codigo_verificacion(destinatario: str, codigo: str):
+def enviar_codigo_verificacion(destinatario: str, nombre: str, codigo: str):
     asunto = "Código de verificación - Zafiro Bloom Tours"
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px;">
-        <h2 style="color: #1e3a8a;">Tu código de verificación</h2>
-        <p>Usa el siguiente código para continuar:</p>
+        <h2 style="color: #1e3a8a;">¡Hola, {nombre}!</h2>
+        <p>Usa el siguiente código para continuar con tu acceso:</p>
         <h1 style="letter-spacing: 5px; color: #d97706;">{codigo}</h1>
     </div>
     """
