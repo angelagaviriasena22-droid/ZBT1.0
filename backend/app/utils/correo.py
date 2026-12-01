@@ -1,26 +1,18 @@
 import os
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
+import resend
 from dotenv import load_dotenv
 
 load_dotenv()
 
+# Configura la API key de Resend
+resend.api_key = os.getenv("RESEND_API_KEY")
 
 def enviar_correo_aprobacion(destinatario: str, nombre: str, nombre_hotel: str):
-    remitente = os.getenv("SMTP_CORREO")
-    password = os.getenv("SMTP_PASSWORD")
-
-    if not remitente or not password:
-        print("ADVERTENCIA: SMTP_CORREO o SMTP_PASSWORD no configurados en .env; omitiendo envío de correo.")
+    if not resend.api_key:
+        print("ADVERTENCIA: RESEND_API_KEY no configurada en .env; omitiendo envío de correo.")
         return
 
-    mensaje = MIMEMultipart("alternative")
-    mensaje["Subject"] = f"¡Solicitud aprobada! Ya puedes administrar {nombre_hotel} en Zafiro Bloom Tours"
-    mensaje["From"] = f"Zafiro Bloom Tours <{remitente}>"
-    mensaje["To"] = destinatario
-
-    html = f"""
+    html_content = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
         <div style="background-color: #0b4f8a; color: white; padding: 20px; text-align: center;">
             <h2 style="margin: 0;">Zafiro Bloom Tours</h2>
@@ -39,30 +31,25 @@ def enviar_correo_aprobacion(destinatario: str, nombre: str, nombre_hotel: str):
     </div>
     """
 
-    mensaje.attach(MIMEText(html, "html"))
-
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as servidor:
-            servidor.login(remitente, password)
-            servidor.sendmail(remitente, destinatario, mensaje.as_string())
-        print(f"CORRECTO: Correo de aprobación enviado a {destinatario}")
+        params = {
+            "from": "Zafiro Bloom Tours <onboarding@resend.dev>",
+            "to": [destinatario],
+            "subject": f"¡Solicitud aprobada! Ya puedes administrar {nombre_hotel} en Zafiro Bloom Tours",
+            "html": html_content
+        }
+
+        response = resend.Emails.send(params)
+        print(f"CORRECTO: Correo de aprobación enviado a {destinatario}", response)
     except Exception as e:
         print(f"ERROR: No se pudo enviar el correo a {destinatario}: {e}")
 
 
 def enviar_codigo_verificacion(destinatario: str, nombre: str, codigo: str):
-    remitente = os.getenv("SMTP_CORREO")
-    password = os.getenv("SMTP_PASSWORD")
+    if not resend.api_key:
+        raise RuntimeError("Falta RESEND_API_KEY en el archivo .env")
 
-    if not remitente or not password:
-        raise RuntimeError("Faltan SMTP_CORREO o SMTP_PASSWORD en el archivo .env")
-
-    mensaje = MIMEMultipart("alternative")
-    mensaje["Subject"] = "Código de verificación - Zafiro Bloom Tours"
-    mensaje["From"] = f"Zafiro Bloom Tours <{remitente}>"
-    mensaje["To"] = destinatario
-
-    html = f"""
+    html_content = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px;
                 margin: auto; padding: 30px; border-radius: 12px;
                 border: 1px solid #e2e8f0; color: #1e293b;">
@@ -83,11 +70,14 @@ def enviar_codigo_verificacion(destinatario: str, nombre: str, codigo: str):
     </div>
     """
 
-    mensaje.attach(MIMEText(html, "html"))
-
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as servidor:
-            servidor.login(remitente, password)
-            servidor.sendmail(remitente, destinatario, mensaje.as_string())
+        params = {
+            "from": "Zafiro Bloom Tours <onboarding@resend.dev>",
+            "to": [destinatario],
+            "subject": "Código de verificación - Zafiro Bloom Tours",
+            "html": html_content
+        }
+
+        resend.Emails.send(params)
     except Exception as error:
         raise RuntimeError("No se pudo enviar el código al correo") from error
